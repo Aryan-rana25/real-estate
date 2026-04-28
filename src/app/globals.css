@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Design tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --bg: 0 0% 100%;
+  --fg: 222 47% 11%;
+  --card: 0 0% 98%;
+  --card-fg: 222 47% 11%;
+  --primary: 221 83% 53%;
+  --primary-fg: 210 40% 98%;
+  --muted: 210 40% 96%;
+  --muted-fg: 215 16% 47%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --destructive: 0 84% 60%;
+  --radius: 0.75rem;
+}
+.dark {
+  --bg: 224 71% 4%;
+  --fg: 213 31% 91%;
+  --card: 224 71% 6%;
+  --card-fg: 213 31% 91%;
+  --primary: 221 83% 62%;
+  --primary-fg: 222 47% 11%;
+  --muted: 223 47% 11%;
+  --muted-fg: 215 16% 57%;
+  --border: 216 34% 17%;
+  --input: 216 34% 17%;
+  --destructive: 0 72% 51%;
+}
+
+@theme inline {
+  --color-background:        hsl(var(--bg));
+  --color-foreground:        hsl(var(--fg));
+  --color-card:              hsl(var(--card));
+  --color-card-foreground:   hsl(var(--card-fg));
+  --color-primary:           hsl(var(--primary));
+  --color-primary-foreground:hsl(var(--primary-fg));
+  --color-muted:             hsl(var(--muted));
+  --color-muted-foreground:  hsl(var(--muted-fg));
+  --color-border:            hsl(var(--border));
+  --color-input:             hsl(var(--input));
+  --color-ring:              hsl(var(--primary));
+  --color-destructive:       hsl(var(--destructive));
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+/* ── Base reset ─────────────────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    border-color: hsl(var(--border));
+  }
+  html {
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: hsl(var(--bg));
+    color: hsl(var(--fg));
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Prevent layout shift from scrollbar appearance */
+    overflow-y: scroll;
+  }
+  /* Prevent image drag */
+  img { user-select: none; -webkit-user-drag: none; }
+  /* Smooth focus rings */
+  :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; border-radius: 6px; }
+}
+
+/* ── Glass utilities ────────────────────────────────────────────────────────── */
+@layer utilities {
+  .glass {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .glass-card {
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .dark .glass-card {
+    background: rgba(8,14,40,0.82);
+    border: 1px solid rgba(255,255,255,0.07);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #60a5fa 0%, #818cf8 45%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .gradient-gold {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #f97316 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .glow-blue  { box-shadow: 0 0 50px rgba(99,102,241,0.22), 0 0 100px rgba(99,102,241,0.08); }
+  .glow-gold  { box-shadow: 0 0 50px rgba(251,191,36,0.22),  0 0 100px rgba(251,191,36,0.08); }
+
+  /* GPU-accelerated transform layer — apply to heavy animated elements */
+  .gpu {
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* Scale utility not in Tailwind v4 by default */
+  .scale-108 { transform: scale(1.08); }
+
+  /* Smooth image zoom */
+  .group:hover .group-hover\:scale-108 { transform: scale(1.08); }
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar          { width: 5px; height: 5px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: hsl(var(--primary)/0.35); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)/0.65); }
+
+/* ── Animations ─────────────────────────────────────────────────────────────── */
+@keyframes fade-in       { from { opacity:0; }            to { opacity:1; } }
+@keyframes slide-up      { from { transform:translateY(12px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+@keyframes pulse-ring    { 0%,100% { box-shadow:0 0 0 0 hsl(var(--primary)/0.4); } 50% { box-shadow:0 0 0 12px hsl(var(--primary)/0); } }
+
+.animate-fade-in   { animation: fade-in  0.4s ease forwards; }
+.animate-slide-up  { animation: slide-up 0.5s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+/* Framer Motion hint — prevents layout recalculation during transforms */
+[data-framer-component-type] { will-change: transform, opacity; }
+
+/* ── Canvas / Three.js ──────────────────────────────────────────────────────── */
+canvas { display: block; touch-action: none; }
+
+/* ── MapLibre overrides ─────────────────────────────────────────────────────── */
+.maplibregl-map { border-radius: 12px; overflow: hidden; }
+.maplibregl-ctrl-logo { display: none !important; }
+.maplibregl-ctrl-attrib { font-size: 10px; opacity: 0.4; }
+.maplibregl-popup-content {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-fg)) !important;
+  border-radius: 12px !important;
+  border: 1px solid hsl(var(--border)) !important;
+  padding: 0 !important;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35) !important;
+}
+.maplibregl-popup-tip { display: none; }
+
+/* ── Mobile tweaks ──────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  /* Slightly larger tap targets */
+  button, a, [role="button"] { min-height: 40px; }
+  /* Prevent font size inflation on rotate */
+  html { text-size-adjust: none; }
+  /* Reduce blur on low-end devices */
+  .glass, .glass-card { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+}
+
+/* ── Reduced motion — respect user preference ───────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── Selection ──────────────────────────────────────────────────────────────── */
+::selection { background: hsl(var(--primary)/0.25); color: hsl(var(--fg)); }

@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          Role      @default(BUYER)
+  phone         String?
+  bio           String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts    Account[]
+  sessions    Session[]
+  properties  Property[]  @relation("SellerProperties")
+  inquiries   Inquiry[]   @relation("BuyerInquiries")
+  savedProperties SavedProperty[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Property {
+  id           String        @id @default(cuid())
+  title        String
+  description  String
+  price        Float
+  priceType    PriceType     @default(SALE)
+  type         PropertyType  @default(HOUSE)
+  status       PropertyStatus @default(AVAILABLE)
+  bedrooms     Int
+  bathrooms    Int
+  area         Float
+  address      String
+  city         String
+  state        String
+  zipCode      String
+  country      String        @default("US")
+  latitude     Float?
+  longitude    Float?
+  images       String        @default("[]")
+  features     String        @default("[]")
+  yearBuilt    Int?
+  parkingSpots Int           @default(0)
+  isFeatured   Boolean       @default(false)
+  sellerId     String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  seller        User           @relation("SellerProperties", fields: [sellerId], references: [id])
+  inquiries     Inquiry[]
+  savedBy       SavedProperty[]
+}
+
+model Inquiry {
+  id         String        @id @default(cuid())
+  message    String
+  status     InquiryStatus @default(PENDING)
+  buyerId    String
+  propertyId String
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  buyer    User     @relation("BuyerInquiries", fields: [buyerId], references: [id])
+  property Property @relation(fields: [propertyId], references: [id])
+}
+
+model SavedProperty {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
+}
+
+enum Role {
+  ADMIN
+  SELLER
+  BUYER
+}
+
+enum PropertyType {
+  HOUSE
+  APARTMENT
+  CONDO
+  VILLA
+  TOWNHOUSE
+  LAND
+  COMMERCIAL
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  PENDING
+  SOLD
+  RENTED
+}
+
+enum PriceType {
+  SALE
+  RENT
+}
+
+enum InquiryStatus {
+  PENDING
+  RESPONDED
+  CLOSED
+}
